@@ -265,7 +265,7 @@ class NewReportForm(forms.ModelForm):
             self._has_editors = True
 
             if created:
-                editor.account_creation_date = get_user_date_of_registration(username)
+                editor.account_creation_date, editor.central_id = get_user_date_of_registration_and_central_id(username)
                 editor.first_seen_at = initial_date
                 if (
                     editor.account_creation_date
@@ -522,7 +522,7 @@ def learning_questions_as_choices():
     return tuple(learning_areas)
 
 
-def get_user_date_of_registration(user):
+def get_user_date_of_registration_and_central_id(user):
     headers = {
         "User-Agent": "SARA-WMB/Toolforge (contact: User:EPorto (WMB) / mailto: eder.porto@wmnobrasil.org) environment=toolforge"
     }
@@ -535,9 +535,10 @@ def get_user_date_of_registration(user):
         result.raise_for_status()
         data = result.json()
         registration = data["query"]["globaluserinfo"]["registration"]
-        return datetime.strptime(registration, "%Y-%m-%dT%H:%M:%SZ").date()
+        central_id = data["query"]["globaluserinfo"]["id"]
+        return datetime.strptime(registration, "%Y-%m-%dT%H:%M:%SZ").date(), central_id
     except (KeyError, TypeError, ValueError, requests.RequestException):
-        return None
+        return None, None
 
 
 class OperationForm(forms.ModelForm):

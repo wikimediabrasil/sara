@@ -23,7 +23,8 @@ class Funding(models.Model):
 
 
 class Editor(models.Model):
-    username = models.CharField(max_length=420, unique=True)
+    username = models.CharField(max_length=420, unique=True, db_collation="utf8mb4_bin")
+    central_id = models.IntegerField(unique=True, blank=True, null=True, help_text="Central ID of Wikimedia Account")
     account_creation_date = models.DateTimeField(null=True, blank=True)
     first_seen_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     retained_at = models.DateField(null=True, blank=True)
@@ -51,7 +52,7 @@ class Partner(models.Model):
 
 
 class Organizer(models.Model):
-    name = models.CharField(max_length=420)
+    name = models.CharField(max_length=420,db_collation="utf8mb4_bin")
     retained = models.BooleanField(default=False)
     retained_at = models.DateField(null=True, blank=True)
     first_seen_at = models.DateField(auto_now_add=True, null=True, blank=True)
